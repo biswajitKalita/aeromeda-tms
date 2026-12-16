@@ -1,0 +1,25 @@
+{
+  "id": "/app/",
+  "name": "Aeromeda TMS — Employee Portal",
+  "short_name": "Aeromeda TMS",
+  "description": "Employee Task & Deadline Management Platform",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#008A3D",
+  "icons": [
+    {
+      "src": "/assets/aeromeda-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/aeromeda-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

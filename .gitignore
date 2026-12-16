@@ -1,0 +1,17 @@
+# Python & SQLite
+__pycache__/
+*.pyc
+aeromeda_tms.db
+*.db-wal
+*.db-shm
+
+# Laravel
+laravel-tms/vendor/
+laravel-tms/.env
+laravel-tms/database/database.sqlite
+laravel-tms/storage/logs/*.log
+laravel-tms/storage/framework/cache/data/*
+laravel-tms/storage/framework/sessions/*
+laravel-tms/storage/framework/views/*
+laravel-tms/bootstrap/cache/*.php
+!laravel-tms/bootstrap/cache/.gitkeep

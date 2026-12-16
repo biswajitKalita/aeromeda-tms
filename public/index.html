@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aeromeda TMS — Employee Task & Deadline Platform</title>
+  <link rel="icon" href="/assets/aeromeda-favicon.png" />
+  <link rel="stylesheet" href="/shared/styles.css" />
+  <style>
+    .gateway {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 24px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .gw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gw-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .gw-brand img {
+      height: 34px;
+      width: auto;
+    }
+    .gw-hero {
+      margin: 48px 0 32px;
+    }
+    .gw-hero h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+    .gw-hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .portal-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: border-color 0.15s ease;
+    }
+    .portal-card:hover {
+      border-color: var(--brand);
+    }
+    .portal-url {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .portal-card h2 {
+      margin: 10px 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .portal-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .gw-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    @media (max-width: 700px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="gateway">
+    <header class="gw-header">
+      <div class="gw-brand">
+        <img src="/assets/aeromeda-logo.png" alt="Aeromeda" />
+        <span style="font-weight: 700; font-size: 15px; color: var(--text-secondary);">TMS</span>
+      </div>
+      <button class="btn btn-sm" id="themeBtn">Toggle Theme</button>
+    </header>
+
+    <main>
+      <div class="gw-hero">
+        <h1>Employee Task &amp; Deadline Management</h1>
+        <p>
+          Two isolated portals backed by a single role-enforced API. Employees focus on daily deadlines and progress; admins oversee team SLA, workload, and extension appeals.
+        </p>
+      </div>
+
+      <div class="portal-grid">
+        <div class="card portal-card">
+          <div>
+            <span class="portal-url">/app · Employee Portal</span>
+            <h2>My Day &amp; Deadlines</h2>
+            <p>
+              Individual workspace for Aeromeda team members. View today's tasks with live countdowns, log progress updates, complete subtasks, and submit deadline extension appeals.
+            </p>
+          </div>
+          <a href="/app/" class="btn btn-primary">Open Employee Portal</a>
+        </div>
+
+        <div class="card portal-card">
+          <div>
+            <span class="portal-url">/admin · Admin Console</span>
+            <h2>Operations &amp; SLA Control</h2>
+            <p>
+              Restricted console for admins and managers. Monitor workload heatmaps, assign recurring tasks, review extension appeals, export reports, and inspect the audit log.
+            </p>
+          </div>
+          <a href="/admin/" class="btn">Open Admin Console</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="gw-footer">
+      <span>Aeromeda Internal Operations · TMS Platform</span>
+      <span>Server-side RBAC · Automatic Overdue Enforcement</span>
+    </footer>
+  </div>
+
+  <script src="/shared/utils.js"></script>
+  <script>
+    TMS.initTheme();
+    document.getElementById('themeBtn').addEventListener('click', () => TMS.toggleTheme());
+  </script>
+</body>
+</html>

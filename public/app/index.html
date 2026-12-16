@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Employee Portal · Aeromeda TMS</title>
+  <link rel="icon" href="/assets/aeromeda-favicon.png" />
+  <link rel="manifest" href="/app/manifest.json" />
+  <meta name="theme-color" content="#008A3D" />
+  <link rel="stylesheet" href="/shared/styles.css" />
+  <style>
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .day-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 260px;
+    }
+    .day-col.today {
+      border-color: var(--brand);
+    }
+    .day-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .day-task {
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .day-task:hover {
+      border-color: var(--brand);
+    }
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .subtask-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .timeline-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+    @media (max-width: 768px) {
+      .week-grid {
+        grid-template-columns: 1fr;
+      }
+      .day-col {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="/shared/utils.js?v=3"></script>
+  <script src="/app/app.js?v=3"></script>
+</body>
+</html>
