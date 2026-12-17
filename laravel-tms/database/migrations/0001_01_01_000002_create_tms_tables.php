@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->text('description')->default('');
+            $table->text('description')->nullable();
             $table->string('project')->default('General');
             $table->string('priority')->default('Medium'); // Low | Medium | High | Critical
             $table->string('status')->default('Assigned');
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreignId('task_id')->constrained('tasks')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users');
             $table->unsignedTinyInteger('percent');
-            $table->text('note')->default('');
+            $table->text('note')->nullable();
             $table->timestamp('timestamp');
 
             $table->index(['task_id', 'timestamp']);
