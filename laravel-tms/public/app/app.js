@@ -43,7 +43,6 @@
 
   async function showNativePush(notif) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-    if (state.user && !state.user.push_enabled && notif.type !== 'overdue' && notif.type !== 'test_push') return false;
     const opts = {
       body: notif.message,
       icon: '/assets/aeromeda-favicon.png',
@@ -98,18 +97,11 @@
     }, 6000);
   }
 
-  async function requestPushPermission() {
-    if (!('Notification' in window)) {
-      toast('Push notifications are not supported in this browser', true);
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    if (perm === 'granted') {
-      toast('Push notifications enabled');
-      renderApp();
-    } else {
-      toast('Notification permission was not granted', true);
-    }
+  function autoEnablePush() {
+    if (!('Notification' in window) || Notification.permission !== 'default') return;
+    try {
+      Notification.requestPermission().catch(() => {});
+    } catch {}
   }
 
   async function bootstrap() {
@@ -127,6 +119,9 @@
       state.user = me.user;
       await loadAllData();
       connectNotificationStream();
+      if ('Notification' in window && Notification.permission === 'default') {
+        document.addEventListener('pointerdown', autoEnablePush, { once: true });
+      }
       renderApp();
     } catch {
       clearToken('employee');
@@ -189,6 +184,7 @@
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      autoEnablePush();
       const email = document.getElementById('emailInput').value.trim();
       const password = document.getElementById('pwInput').value;
       try {
@@ -544,100 +540,33 @@
         });
       });
     } else if (state.view === 'notifications') {
-      const pushSupported = 'Notification' in window;
-      const pushPerm = pushSupported ? Notification.permission : 'unsupported';
       host.innerHTML = `
         <div class="page-header">
           <div>
-            <h1 class="page-title">Notifications &amp; Alert Preferences</h1>
-            <p class="page-subtitle">Live PWA push alerts, deadline reminders, and quiet hours</p>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Task assignments, deadline countdown reminders, and extension updates</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${pushSupported && pushPerm !== 'granted' ? `<button class="btn btn-primary btn-sm" id="enablePushBtn">Enable Push Alerts</button>` : ''}
-            <button class="btn btn-sm" id="testPushBtn">Send Test Push</button>
-            <button class="btn btn-sm" id="markReadBtn">Mark All Read</button>
-          </div>
+          <button class="btn btn-sm" id="markReadBtn">Mark All Read</button>
         </div>
 
-        ${pushSupported && pushPerm === 'granted' ? `
-          <div class="card card-pad" style="margin-bottom:16px;border-color:var(--brand-soft-border);background:var(--brand-soft);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <span style="font-size:13px;font-weight:600;color:var(--brand-deep);">PWA Push Notifications are active on this device.</span>
-            <span class="pill status-completed">Connected</span>
-          </div>
-        ` : ''}
-
-        <div class="notif-grid">
-          <div class="card card-pad">
-            <h3 style="margin:0 0 12px;font-size:15px;">Recent Alerts</h3>
-            ${state.notifications.length === 0 ? `<div style="color:var(--text-muted);padding:16px 0;">No notifications yet.</div>` : state.notifications.map((n) => `
-              <div class="timeline-item" style="display:flex;justify-content:space-between;gap:12px;${n.read_at ? 'opacity:0.7;' : ''}">
-                <div>
-                  <div style="font-weight:600;">${esc(n.title)} ${!n.read_at ? '<span class="pill status-progress" style="margin-left:6px;">New</span>' : ''}</div>
-                  <div style="color:var(--text-secondary);margin-top:2px;">${esc(n.message)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Channels: ${esc(n.channel)}</div>
-                </div>
-                <div class="tabular" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${esc(formatLocalTime(n.created_at))}</div>
+        <div class="card card-pad">
+          ${state.notifications.length === 0 ? `<div style="color:var(--text-muted);padding:16px 0;">No notifications yet.</div>` : state.notifications.map((n) => `
+            <div class="timeline-item ${n.task_id ? 'clickable' : ''}" ${n.task_id ? `data-notif-task="${n.task_id}"` : ''} style="display:flex;justify-content:space-between;gap:12px;${n.task_id ? 'cursor:pointer;' : ''}${n.read_at ? 'opacity:0.7;' : ''}">
+              <div>
+                <div style="font-weight:600;">${esc(n.title)} ${!n.read_at ? '<span class="pill status-progress" style="margin-left:6px;">New</span>' : ''}</div>
+                <div style="color:var(--text-secondary);margin-top:2px;">${esc(n.message)}</div>
               </div>
-            `).join('')}
-          </div>
-
-          <div class="card card-pad" style="align-self:start;">
-            <h3 style="margin:0 0 12px;font-size:15px;">Quiet Hours &amp; Channels</h3>
-            <form id="prefsForm">
-              <div class="field">
-                <label>Quiet Hours Start</label>
-                <input class="input" type="time" id="quietStart" value="${esc(state.user.quiet_start)}" />
-              </div>
-              <div class="field">
-                <label>Quiet Hours End</label>
-                <input class="input" type="time" id="quietEnd" value="${esc(state.user.quiet_end)}" />
-              </div>
-              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;">
-                <input type="checkbox" id="emailPref" ${state.user.email_enabled ? 'checked' : ''} /> Email Reminders
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;">
-                <input type="checkbox" id="pushPref" ${state.user.push_enabled ? 'checked' : ''} /> Push Alerts
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--text-muted);">
-                <input type="checkbox" checked disabled /> Overdue Alerts (Mandatory)
-              </label>
-              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save Preferences</button>
-            </form>
-          </div>
+              <div class="tabular" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${esc(formatLocalTime(n.created_at))}</div>
+            </div>
+          `).join('')}
         </div>
       `;
 
-      const enablePushBtn = document.getElementById('enablePushBtn');
-      if (enablePushBtn) {
-        enablePushBtn.addEventListener('click', requestPushPermission);
-      }
-
-      document.getElementById('testPushBtn').addEventListener('click', async () => {
-        if ('Notification' in window && Notification.permission === 'default') {
-          await requestPushPermission();
-        }
-        await api('/api/notifications/test', {
-          method: 'POST',
-          body: JSON.stringify({
-            title: 'Task Assigned',
-            message: 'Cold-Chain Warehouse Temperature Audit is due in 3h 20m.',
-          }),
-        }, 'employee');
-        const nRes = await api('/api/notifications', {}, 'employee');
-        state.notifications = nRes.notifications || [];
-        if (state.notifications[0]) {
-          const pushed = await showNativePush(state.notifications[0]);
-          if (pushed) {
-            toast('Push notification sent to device');
-          } else if (!('Notification' in window)) {
-            toast('Saved in-app alert (OS push requires HTTPS on phones)');
-          } else if (Notification.permission === 'denied') {
-            toast('Browser blocked OS push — allow notifications in site settings', true);
-          } else {
-            toast(`${state.notifications[0].title}: ${state.notifications[0].message}`);
-          }
-        }
-        renderApp();
+      host.querySelectorAll('[data-notif-task]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.selectedTaskId = Number(el.dataset.notifTask);
+          renderDrawer();
+        });
       });
 
       document.getElementById('markReadBtn').addEventListener('click', async () => {
@@ -645,20 +574,6 @@
         await loadAllData();
         renderApp();
         toast('All notifications marked read');
-      });
-
-      document.getElementById('prefsForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await api('/api/me/preferences', {
-          method: 'POST',
-          body: JSON.stringify({
-            quiet_start: document.getElementById('quietStart').value,
-            quiet_end: document.getElementById('quietEnd').value,
-            email_enabled: document.getElementById('emailPref').checked,
-            push_enabled: document.getElementById('pushPref').checked,
-          }),
-        }, 'employee');
-        toast('Notification preferences saved');
       });
     } else if (state.view === 'performance') {
       const p = state.performance || { total_tasks: 0, completed_tasks: 0, overdue_tasks: 0, completion_rate: 0, on_time_rate: 100, streak_days: 0 };
