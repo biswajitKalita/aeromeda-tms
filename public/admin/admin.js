@@ -1046,9 +1046,12 @@
             <div style="font-size:12.5px;margin-bottom:16px;">
               <strong>Assignees:</strong> ${esc(task.assignees.map((a) => a.name).join(', '))}
             </div>
-            ${task.status === 'Completed' ? `
-              <button class="btn btn-primary btn-sm" id="verifyTaskBtn" style="margin-bottom:16px;">Verify Quality (Mark Verified)</button>
-            ` : ''}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              ${task.status === 'Completed' ? `
+                <button class="btn btn-primary btn-sm" id="verifyTaskBtn">Verify Quality (Mark Verified)</button>
+              ` : ''}
+              <button class="btn btn-danger btn-sm" id="deleteTaskBtn">Delete Task</button>
+            </div>
             <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Progress History</div>
             ${task.progress_updates.length === 0 ? `<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">No updates yet.</div>` : task.progress_updates.map((u) => `
               <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
@@ -1073,6 +1076,18 @@
         toast('Task verified');
       });
     }
+    document.getElementById('deleteTaskBtn').addEventListener('click', async () => {
+      if (!confirm(`Delete task "${task.title}"? This cannot be undone.`)) return;
+      try {
+        await api(`/api/admin/tasks/${task.id}/delete`, { method: 'POST' }, 'admin');
+        state.selectedTaskId = null;
+        await loadAllData();
+        renderApp();
+        toast('Task deleted');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
   }
 
   function renderCreateTaskModal() {

@@ -37,6 +37,7 @@ Route::middleware('auth.bearer')->group(function () {
         Route::get('/tasks', [AdminController::class, 'tasks']);
         Route::post('/tasks', [AdminController::class, 'createTask']);
         Route::post('/tasks/{id}/verify', [AdminController::class, 'verifyTask']);
+        Route::post('/tasks/{id}/delete', [AdminController::class, 'deleteTask']);
 
         Route::get('/extensions', [AdminController::class, 'extensions']);
         Route::post('/extensions/{id}/decide', [AdminController::class, 'decideExtension']);

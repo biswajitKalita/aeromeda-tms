@@ -116,6 +116,22 @@ class AdminController extends Controller
         return response()->json(['task' => $service->serializeTask($task->fresh())]);
     }
 
+    public function deleteTask(Request $request, int $id, TaskLifecycleService $service)
+    {
+        $user = $request->attributes->get('auth_user');
+        $task = Task::find($id);
+        if (!$task) {
+            return response()->json(['error' => 'Task not found'], 404);
+        }
+
+        $snapshot = ['title' => $task->title, 'project' => $task->project, 'status' => $task->status];
+        \App\Models\Notification::where('task_id', $task->id)->delete();
+        $task->delete();
+
+        $service->logAudit($user, 'DELETE_TASK', 'Task', $id, $snapshot, null);
+        return response()->json(['ok' => true]);
+    }
+
     public function extensions()
     {
         $rows = ExtensionRequest::with(['task', 'requester', 'decider'])
